@@ -1,234 +1,157 @@
 <div class="page-header">
-      <h1>🤖 AI Marketing Hub</h1>
+  <div>
+    <h1>✍️ AI Post Writer</h1>
+    <p class="subtitle">Pick what the post is about. AI writes it from your real menu, offers and reviews. You copy or share it.</p>
+  </div>
+  <div class="usage" *ngIf="status">
+    <span>Posts today <strong>{{ status.postsToday }}/{{ status.postLimit }}</strong></span>
+    <span>AI pictures <strong>{{ status.imagesToday }}/{{ status.imageLimit }}</strong></span>
+  </div>
+</div>
+
+<div class="alert warn" *ngIf="status && !status.aiConfigured">
+  AI isn't set up on this server yet (OpenAI key missing), so posts can't be written.
+</div>
+
+<div class="tabs">
+  <button [class.active]="activeTab === 'write'" (click)="switchTab('write')">✨ Write a post</button>
+  <button [class.active]="activeTab === 'posts'" (click)="switchTab('posts')">🗂️ My posts</button>
+</div>
+
+<!-- ── Write ── -->
+<div class="writer" *ngIf="activeTab === 'write'">
+  <div class="card form-card">
+    <h2>1. What's the post about?</h2>
+    <div class="type-grid">
+      <button *ngFor="let ct of contentTypes" class="type-card" [class.active]="form.contentType === ct.key"
+              [disabled]="ct.key === 'review' && !status?.reviews?.length" (click)="setType(ct.key)"
+              [title]="ct.key === 'review' && !status?.reviews?.length ? 'Connect Google on the Reviews page to quote your 4–5★ reviews' : ''">
+        <span class="type-icon">{{ ct.icon }}</span>
+        <strong>{{ ct.label }}</strong>
+        <small>{{ ct.hint }}</small>
+      </button>
     </div>
 
-    <!-- Tabs -->
-    <div class="tabs">
-      <button [class.active]="activeTab === 'generate'" (click)="switchTab('generate')">✨ Generate</button>
-      <button [class.active]="activeTab === 'history'" (click)="switchTab('history')">📜 History</button>
-      <button [class.active]="activeTab === 'calendar'" (click)="switchTab('calendar')">📅 Calendar</button>
-      <button [class.active]="activeTab === 'connections'" (click)="switchTab('connections')">🔗 Connections</button>
+    <!-- Details for the chosen type -->
+    <div class="field" *ngIf="form.contentType === 'dish'">
+      <label>Dish</label>
+      <select [(ngModel)]="form.menuItemId">
+        <option [ngValue]="undefined">Pick a dish…</option>
+        <option *ngFor="let d of dishes" [ngValue]="d.id">{{ d.name }} · ₹{{ d.price }}{{ d.imageUrl ? ' 📷' : '' }}</option>
+      </select>
     </div>
 
-    <!-- GENERATE TAB -->
-    <div *ngIf="activeTab === 'generate'" class="tab-content">
-      <div class="generator-section">
-        <div class="generator-form card">
-          <h2>Create Marketing Content</h2>
-
-          <div class="form-grid">
-            <div class="form-group">
-              <label>Content Type</label>
-              <select [(ngModel)]="contentType">
-                <option value="social">📱 Social Post</option>
-                <option value="festival">🎉 Festival Promo</option>
-                <option value="menu-highlight">🍕 Menu Highlight</option>
-                <option value="testimonial">💬 Customer Testimonial</option>
-                <option value="weekly-special">🔥 Weekly Special</option>
-              </select>
-            </div>
-
-            <div class="form-group">
-              <label>Platform</label>
-              <select [(ngModel)]="platform">
-                <option value="both">📱 Both (Instagram + Facebook)</option>
-                <option value="instagram">📸 Instagram</option>
-                <option value="facebook">📘 Facebook</option>
-              </select>
-            </div>
-          </div>
-
-          <div class="form-group">
-            <label>Custom Instructions <span class="optional">(optional)</span></label>
-            <textarea [(ngModel)]="customPrompt" placeholder="E.g., Mention our new dessert menu, use a playful tone..." rows="3"></textarea>
-          </div>
-
-          <button class="btn-generate" (click)="generate()" [disabled]="generating">
-            {{ generating ? '⏳ Generating...' : '✨ Generate Post' }}
-          </button>
-
-          <div class="limit-error" *ngIf="generateError">
-            <span class="limit-icon">⚠️</span> {{ generateError }}
-          </div>
-        </div>
-
-        <!-- Preview Card -->
-        <div class="preview-section" *ngIf="generatedPost || generating">
-          <div class="card preview-card" *ngIf="generating">
-            <div class="generating-animation">
-              <div class="pulse-dot"></div>
-              <p>AI is crafting your post...</p>
-            </div>
-          </div>
-
-          <div class="card preview-card" *ngIf="generatedPost && !generating">
-            <div class="preview-header">
-              <span class="badge" [ngClass]="getStatusClass(generatedPost.status)">{{ generatedPost.status }}</span>
-              <span class="content-type-label">{{ getContentTypeLabel(generatedPost.contentType) }}</span>
-            </div>
-
-            <div *ngIf="generatedPost.imageUrl" class="preview-image">
-              <img [src]="generatedPost.imageUrl" alt="Generated image" />
-            </div>
-
-            <div class="preview-body">
-              <div *ngIf="!editMode">
-                <p class="preview-text">{{ generatedPost.contentText }}</p>
-                <div class="preview-hashtags">
-                  <span *ngFor="let tag of generatedPost.hashtags" class="hashtag">{{ tag }}</span>
-                </div>
-                <p class="preview-caption" *ngIf="generatedPost.suggestedCaption">
-                  <strong>Caption:</strong> {{ generatedPost.suggestedCaption }}
-                </p>
-              </div>
-
-              <div *ngIf="editMode">
-                <div class="form-group">
-                  <label>Post Text</label>
-                  <textarea [(ngModel)]="editedText" rows="5"></textarea>
-                </div>
-                <div class="form-group">
-                  <label>Caption</label>
-                  <input type="text" [(ngModel)]="editedCaption" />
-                </div>
-              </div>
-            </div>
-
-            <div class="preview-actions">
-              <button class="btn-copy" (click)="copyToClipboard(generatedPost.contentText + '\n\n' + generatedPost.hashtags.join(' '))">📋 Copy</button>
-              <button class="btn-edit" (click)="editMode = !editMode">{{ editMode ? '👁️ Preview' : '✏️ Edit' }}</button>
-              <button class="btn-approve" (click)="approve()" [disabled]="approving">
-                {{ approving ? '...' : '✅ Approve' }}
-              </button>
-              <button class="btn-reject" (click)="reject()">❌ Reject</button>
-              <button class="btn-regenerate" (click)="regenerate()">🔄 Regenerate</button>
-            </div>
-
-            <div class="schedule-row" *ngIf="generatedPost">
-              <label>Schedule for:</label>
-              <input type="datetime-local" [(ngModel)]="scheduleDate" />
-            </div>
-          </div>
-        </div>
+    <div class="field" *ngIf="form.contentType === 'festival'">
+      <label>Festival or occasion</label>
+      <input [(ngModel)]="form.festival" maxlength="60" placeholder="e.g. Diwali" />
+      <div class="chips">
+        <button *ngFor="let f of festivalIdeas" (click)="form.festival = f" [class.active]="form.festival === f">{{ f }}</button>
       </div>
     </div>
 
-    <!-- HISTORY TAB -->
-    <div *ngIf="activeTab === 'history'" class="tab-content">
-      <div class="card">
-        <div class="history-header">
-          <h2>Post History</h2>
-          <div class="filter-pills">
-            <button [class.active]="historyFilter === ''" (click)="filterHistory('')">All</button>
-            <button [class.active]="historyFilter === 'Draft'" (click)="filterHistory('Draft')">Draft</button>
-            <button [class.active]="historyFilter === 'Approved'" (click)="filterHistory('Approved')">Approved</button>
-            <button [class.active]="historyFilter === 'Scheduled'" (click)="filterHistory('Scheduled')">Scheduled</button>
-            <button [class.active]="historyFilter === 'Posted'" (click)="filterHistory('Posted')">Posted</button>
-            <button [class.active]="historyFilter === 'Rejected'" (click)="filterHistory('Rejected')">Rejected</button>
-          </div>
-        </div>
+    <div class="field" *ngIf="form.contentType === 'offer'">
+      <label>Your offer, exactly as you'll run it</label>
+      <textarea [(ngModel)]="form.offerDetails" rows="3" maxlength="300"
+                placeholder="e.g. 20% off on all main course, Mon–Thu, 3–6 PM, dine-in only, till 30 Nov"></textarea>
+      <span class="hint">AI won't change your offer or add conditions; it only writes the post around it.</span>
+    </div>
 
-        <div class="loading" *ngIf="historyLoading">Loading...</div>
-
-        <div class="post-grid" *ngIf="postHistory && !historyLoading">
-          <div class="post-card" *ngFor="let post of postHistory.posts">
-            <div class="post-card-header">
-              <span class="badge" [ngClass]="getStatusClass(post.status)">{{ post.status }}</span>
-              <span class="post-platform">{{ getPlatformIcon(post.platform) }} {{ post.platform }}</span>
-            </div>
-            <div class="post-card-image" *ngIf="post.imageUrl">
-              <img [src]="post.imageUrl" alt="Post image" />
-            </div>
-            <p class="post-card-text">{{ post.contentText | slice:0:150 }}{{ post.contentText.length > 150 ? '...' : '' }}</p>
-            <div class="post-card-meta">
-              <span>{{ getContentTypeLabel(post.contentType) }}</span>
-              <span>{{ post.createdAt | date:'dd MMM yy, HH:mm' }}</span>
-            </div>
-            <div class="post-card-hashtags">
-              <span *ngFor="let tag of post.hashtags.slice(0, 5)" class="hashtag-sm">{{ tag }}</span>
-            </div>
-            <div class="post-card-actions" *ngIf="post.status === 'Approved' || post.status === 'Scheduled'">
-              <button class="btn-publish" (click)="publishPost(post.id)" [disabled]="publishingPostId === post.id">
-                {{ publishingPostId === post.id ? '⏳ Publishing...' : '🚀 Publish Now' }}
-              </button>
-            </div>
-          </div>
-
-          <div *ngIf="postHistory.posts.length === 0" class="empty-state">
-            <p>No posts found. Start by generating your first post!</p>
-          </div>
-        </div>
-
-        <div class="pagination" *ngIf="postHistory && postHistory.totalPages > 1">
-          <button (click)="historyPageChange(historyPage - 1)" [disabled]="historyPage <= 1">← Prev</button>
-          <span>Page {{ historyPage }} of {{ postHistory.totalPages }}</span>
-          <button (click)="historyPageChange(historyPage + 1)" [disabled]="historyPage >= postHistory.totalPages">Next →</button>
-        </div>
+    <div class="field" *ngIf="form.contentType === 'review'">
+      <label>Review to quote</label>
+      <div class="review-pick">
+        <label *ngFor="let r of status?.reviews" class="review-option" [class.active]="form.reviewId === r.id">
+          <input type="radio" name="review" [value]="r.id" [(ngModel)]="form.reviewId" />
+          <span><strong>{{ '★'.repeat(r.rating) }} {{ r.authorName }}</strong> {{ r.reviewText | slice:0:140 }}{{ r.reviewText.length > 140 ? '…' : '' }}</span>
+        </label>
       </div>
     </div>
 
-    <!-- CALENDAR TAB -->
-    <div *ngIf="activeTab === 'calendar'" class="tab-content">
-      <div class="card">
-        <div class="calendar-header">
-          <button class="btn-nav" (click)="prevMonth()">←</button>
-          <h2>{{ getMonthName() }}</h2>
-          <button class="btn-nav" (click)="nextMonth()">→</button>
-        </div>
-
-        <div class="loading" *ngIf="calendarLoading">Loading...</div>
-
-        <div class="calendar-grid" *ngIf="!calendarLoading">
-          <div class="calendar-day-header" *ngFor="let day of ['Sun','Mon','Tue','Wed','Thu','Fri','Sat']">{{ day }}</div>
-          <div class="calendar-day" *ngFor="let day of calendarDays"
-               [class.empty]="!day.isCurrentMonth"
-               [class.has-posts]="day.posts.length > 0">
-            <span class="day-number" *ngIf="day.isCurrentMonth">{{ day.date }}</span>
-            <div class="day-posts">
-              <div *ngFor="let post of day.posts.slice(0, 2)" class="day-post-dot" [ngClass]="getStatusClass(post.status)" [title]="post.contentType + ': ' + post.status">
-                {{ getPlatformIcon(post.platform) }}
-              </div>
-              <span *ngIf="day.posts.length > 2" class="more-posts">+{{ day.posts.length - 2 }}</span>
-            </div>
-          </div>
-        </div>
-      </div>
+    <h2>2. Where will you post it?</h2>
+    <div class="segmented">
+      <button *ngFor="let p of platforms" [class.active]="form.platform === p.key" (click)="form.platform = p.key">{{ p.label }}</button>
     </div>
 
-    <!-- CONNECTIONS TAB -->
-    <div *ngIf="activeTab === 'connections'" class="tab-content">
-      <div class="card">
-        <h2>Social Media Connections</h2>
-        <p class="section-desc">Connect your social media accounts to enable auto-posting.</p>
+    <h2>3. Language</h2>
+    <div class="segmented">
+      <button *ngFor="let l of languages" [class.active]="form.language === l.key" (click)="form.language = l.key">{{ l.label }}</button>
+    </div>
 
-        <div class="loading" *ngIf="connectionsLoading">Loading...</div>
+    <h2>4. Picture</h2>
+    <div class="segmented">
+      <button [class.active]="form.imageMode === 'none'" (click)="form.imageMode = 'none'">No picture</button>
+      <button *ngIf="form.contentType === 'dish'" [class.active]="form.imageMode === 'dish-photo'" (click)="form.imageMode = 'dish-photo'"
+              [disabled]="!selectedDish?.imageUrl" [title]="selectedDish && !selectedDish.imageUrl ? 'This dish has no photo on the menu' : ''">📷 Dish photo</button>
+      <button [class.active]="form.imageMode === 'ai'" (click)="form.imageMode = 'ai'" [disabled]="imagesLeft === 0">
+        🎨 AI picture <small>({{ imagesLeft }} left today)</small>
+      </button>
+    </div>
+    <span class="hint" *ngIf="form.imageMode === 'ai'">AI pictures look real but aren't your actual food. Your own dish photo is usually better.</span>
 
-        <div class="connections-grid" *ngIf="!connectionsLoading">
-          <div class="connection-card" *ngFor="let conn of connections">
-            <div class="connection-icon">{{ getPlatformIcon(conn.platform) }}</div>
-            <div class="connection-info">
-              <h3>{{ conn.platform | titlecase }}</h3>
-              <p *ngIf="conn.isConnected" class="connected">
-                ✅ Connected as {{ conn.pageName || conn.pageId }}
-              </p>
-              <p *ngIf="!conn.isConnected" class="not-connected">Not connected</p>
-              <p *ngIf="conn.expiresAt" class="expires">Expires: {{ conn.expiresAt | date:'dd MMM yyyy' }}</p>
-            </div>
-            <div class="connection-actions">
-              <button *ngIf="!conn.isConnected" class="btn-connect"
-                      (click)="connectPlatform(conn.platform)"
-                      [disabled]="connectingPlatform === conn.platform">
-                {{ connectingPlatform === conn.platform ? '⏳ Connecting...' : 'Connect' }}
-              </button>
-              <button *ngIf="conn.isConnected" class="btn-disconnect" (click)="disconnectPlatform(conn.platform)">
-                Disconnect
-              </button>
-            </div>
-          </div>
-        </div>
+    <div class="field extra">
+      <label>Anything to add? <span class="optional">(optional)</span></label>
+      <input [(ngModel)]="form.customPrompt" maxlength="200" placeholder="e.g. Mention we're open till 11 PM, keep it playful" />
+    </div>
 
-        <div class="info-box">
-          <p>💡 <strong>Tip:</strong> Click <strong>Connect</strong> to link your Facebook Page, Instagram Business Account, or Google Business Profile. Once connected, you can auto-publish approved posts directly from the History tab.</p>
-        </div>
+    <button class="btn-write" (click)="write()" [disabled]="generating || !!missing || status?.aiConfigured === false">
+      {{ generating ? '⏳ Writing…' : missing ? missing : '✨ Write the post' }}
+    </button>
+    <div class="alert error" *ngIf="error">{{ error }}</div>
+  </div>
+
+  <!-- Result -->
+  <div class="card preview-card" *ngIf="post || generating">
+    <div class="generating" *ngIf="generating"><span class="pulse"></span> Writing your post{{ form.imageMode === 'ai' ? ' and making the picture (about 30 seconds)' : '' }}…</div>
+
+    <ng-container *ngIf="post && !generating">
+      <div class="preview-meta">
+        <span>{{ platformLabel(post.platform) }}</span>
+        <span>{{ typeLabel(post.contentType) }}</span>
+        <span class="posted" *ngIf="post.status === 'Posted'">✓ Posted</span>
+      </div>
+      <img *ngIf="post.imageUrl" [src]="post.imageUrl" alt="Post picture" class="preview-image" />
+      <span class="ai-tag" *ngIf="post.imageSource === 'ai'">AI-made picture</span>
+      <textarea class="post-text" [(ngModel)]="editedText" (blur)="saveEdit()" rows="7" aria-label="Post text"></textarea>
+      <div class="hashtags" *ngIf="post.hashtags.length">
+        <span *ngFor="let tag of post.hashtags">{{ tag }}</span>
+      </div>
+      <div class="preview-actions">
+        <button class="btn-primary" (click)="share(post, editedText)">📤 Share</button>
+        <button class="btn-secondary" (click)="copy(fullText(editedText, post.hashtags))">{{ copied ? '✓ Copied' : '📋 Copy text' }}</button>
+        <a class="btn-secondary" *ngIf="post.imageUrl" [href]="post.imageUrl" target="_blank" download>⬇️ Picture</a>
+        <button class="btn-secondary" (click)="write()" [disabled]="generating || !!missing">🔄 Write again</button>
+        <button class="btn-ghost" *ngIf="post.status !== 'Posted'" (click)="markPosted(post)">✓ Mark as posted</button>
+      </div>
+      <p class="hint">Check prices, dates and names before posting. Edit the text above if needed.</p>
+    </ng-container>
+  </div>
+</div>
+
+<!-- ── My posts ── -->
+<div *ngIf="activeTab === 'posts'">
+  <div class="loading" *ngIf="historyLoading">Loading…</div>
+  <div class="post-grid" *ngIf="history && !historyLoading">
+    <div class="card post-card" *ngFor="let p of history.posts">
+      <div class="preview-meta">
+        <span>{{ platformLabel(p.platform) }}</span>
+        <span>{{ typeLabel(p.contentType) }}</span>
+        <span class="posted" *ngIf="p.status === 'Posted'">✓ Posted</span>
+      </div>
+      <img *ngIf="p.imageUrl" [src]="p.imageUrl" alt="" class="post-image" />
+      <p class="post-text-view">{{ p.contentText }}</p>
+      <div class="hashtags small" *ngIf="p.hashtags.length"><span *ngFor="let tag of p.hashtags.slice(0, 6)">{{ tag }}</span></div>
+      <div class="post-date">{{ p.createdAt | date:'d MMM, h:mm a' }}</div>
+      <div class="post-actions">
+        <button (click)="share(p, p.contentText)">📤 Share</button>
+        <button (click)="copy(fullText(p.contentText, p.hashtags), p.id)">{{ copiedId === p.id ? '✓ Copied' : '📋 Copy' }}</button>
+        <button (click)="markPosted(p, p.status !== 'Posted')">{{ p.status === 'Posted' ? '↩ Not posted' : '✓ Posted' }}</button>
+        <button class="danger" (click)="deletePost(p)" aria-label="Delete">🗑</button>
       </div>
     </div>
+    <div class="empty-state" *ngIf="!history.posts.length">No posts yet. Write your first one!</div>
+  </div>
+  <div class="pagination" *ngIf="history && history.totalPages > 1">
+    <button (click)="pageChange(historyPage - 1)" [disabled]="historyPage <= 1">← Prev</button>
+    <span>Page {{ historyPage }} of {{ history.totalPages }}</span>
+    <button (click)="pageChange(historyPage + 1)" [disabled]="historyPage >= history.totalPages">Next →</button>
+  </div>
+</div>

@@ -1,0 +1,48 @@
+<ng-container *transloco="let t">
+<div class="assistant">
+  <div class="page-header">
+    <div>
+      <h1>✨ {{ t('assistant.title') }}</h1>
+      <p class="subtitle">{{ t('assistant.subtitle', { name: restaurantName || '…' }) }}</p>
+    </div>
+    <button class="new-chat" *ngIf="messages.length" (click)="newChat()">＋ {{ t('assistant.newChat') }}</button>
+  </div>
+
+  <div class="chat" #scroller>
+    <!-- Empty: suggestions -->
+    <div class="welcome" *ngIf="!messages.length">
+      <div class="welcome-icon">💬</div>
+      <div class="suggestions">
+        <button *ngFor="let s of suggestions" (click)="ask(s)" [disabled]="asking">{{ s }}</button>
+      </div>
+    </div>
+
+    <div class="msg" *ngFor="let m of messages" [class.user]="m.role === 'user'" [class.bot]="m.role === 'assistant'" [class.error]="m.error">
+      <div class="bubble" *ngIf="m.role === 'user'">{{ m.content }}</div>
+      <div class="bubble answer" *ngIf="m.role === 'assistant'">
+        <div [innerHTML]="format(m.content)"></div>
+        <div class="sources" *ngIf="m.sources?.length">
+          {{ t('assistant.basedOn') }}:
+          <span *ngFor="let s of m.sources">{{ t('assistant.sources.' + s) }}</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="msg bot" *ngIf="asking">
+      <div class="bubble answer thinking">
+        <span class="dots"><i></i><i></i><i></i></span> {{ t('assistant.thinking') }}
+      </div>
+    </div>
+  </div>
+
+  <div class="composer">
+    <textarea #input rows="1" [(ngModel)]="question" (keydown)="onKeydown($event)" [placeholder]="t('assistant.placeholder')"
+              maxlength="1000" [disabled]="asking" aria-label="Question"></textarea>
+    <button class="send" (click)="ask()" [disabled]="asking || !question.trim()">{{ t('assistant.send') }} ➤</button>
+  </div>
+  <div class="footnote">
+    {{ t('assistant.hint') }}
+    <span *ngIf="questionsLeft !== null"> · {{ t('assistant.left', { count: questionsLeft }) }}</span>
+  </div>
+</div>
+</ng-container>

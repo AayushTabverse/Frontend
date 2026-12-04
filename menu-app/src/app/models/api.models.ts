@@ -982,38 +982,39 @@ export interface CustomerDueSearchResult {
   totalDue: number;
 }
 
-// ── AI Marketing ──
-export interface GeneratePostRequest {
-  contentType: string; // social, festival, menu-highlight, testimonial, weekly-special
-  platform: string; // instagram, facebook, both
-  customPrompt?: string;
-}
+// ── AI Marketing (post writer) ──
+export type PostContentType = 'dish' | 'festival' | 'offer' | 'review' | 'general';
+export type PostPlatform = 'instagram' | 'facebook' | 'whatsapp';
+export type PostImageMode = 'none' | 'dish-photo' | 'ai';
 
-export interface GeneratedPost {
-  id: string;
-  contentText: string;
-  hashtags: string[];
-  imageUrl?: string;
-  suggestedCaption: string;
-  platform: string;
-  contentType: string;
-  status: string;
-  createdAt: string;
+export interface GeneratePostRequest {
+  contentType: PostContentType;
+  platform: PostPlatform;
+  language: 'en' | 'hi' | 'gu';
+  menuItemId?: string;
+  festival?: string;
+  /** The real offer, typed by the owner. */
+  offerDetails?: string;
+  /** A real 4–5★ Google review to quote. */
+  reviewId?: string;
+  customPrompt?: string;
+  imageMode: PostImageMode;
 }
 
 export interface MarketingPost {
   id: string;
-  platform: string;
-  contentType: string;
+  platform: PostPlatform;
+  contentType: PostContentType;
+  language?: string;
   contentText: string;
   hashtags: string[];
   imageUrl?: string;
-  suggestedCaption?: string;
+  /** 'dish' (menu photo) or 'ai' (generated). */
+  imageSource?: string;
+  /** Draft or Posted (marked by the owner after sharing). */
   status: string;
-  scheduledAt?: string;
   postedAt?: string;
   createdAt: string;
-  failureReason?: string;
 }
 
 export interface PaginatedPostsResponse {
@@ -1024,23 +1025,13 @@ export interface PaginatedPostsResponse {
   totalPages: number;
 }
 
-export interface ContentCalendarItem {
-  date: string;
-  posts: MarketingPost[];
-}
-
-export interface SocialConnection {
-  platform: string;
-  isConnected: boolean;
-  pageName?: string;
-  pageId?: string;
-  expiresAt?: string;
-}
-
-export interface ApprovePostRequest {
-  editedText?: string;
-  editedCaption?: string;
-  scheduledAt?: string;
+export interface MarketingStatus {
+  aiConfigured: boolean;
+  postsToday: number;
+  postLimit: number;
+  imagesToday: number;
+  imageLimit: number;
+  reviews: { id: string; authorName: string; rating: number; reviewText: string }[];
 }
 
 // ── Google Reviews ──
@@ -1056,6 +1047,36 @@ export interface GoogleReview {
   sentiment?: string;
   sentimentThemes: string[];
   authorProfileUrl?: string;
+  /** The reply is live on Google (false = saved in Tabverse only). */
+  replyOnGoogle: boolean;
+  replyError?: string;
+}
+
+export interface GoogleReviewSettings {
+  autoSync: boolean;
+  /** Alert for new reviews at or below this many stars (0 = off). */
+  alertAtOrBelow: number;
+  replySignature?: string;
+}
+
+export interface GoogleStatus {
+  /** Tabverse's Google keys are set on the server. */
+  serverConfigured: boolean;
+  aiConfigured: boolean;
+  connected: boolean;
+  accountName?: string;
+  locationId?: string;
+  locationName?: string;
+  lastSyncedAt?: string;
+  lastError?: string;
+  redirectUri: string;
+  settings: GoogleReviewSettings;
+}
+
+export interface GoogleLocation {
+  id: string;
+  name: string;
+  address?: string;
 }
 
 export interface PaginatedReviewsResponse {
@@ -1438,3 +1459,16 @@ export interface PurchaseBillRequest {
   paidAccountKey?: string;
 }
 export interface PurchaseBill extends PurchaseBillRequest { id: string; totalAmount: number; paidAt?: string; }
+
+// ── Ask AI (restaurant assistant) ──
+export interface AssistantMessage {
+  role: 'user' | 'assistant';
+  content: string;
+}
+
+export interface AssistantAnswer {
+  answer: string;
+  /** Which data the answer used (e.g. "sales", "inventory"). */
+  sources: string[];
+  questionsLeftToday: number;
+}

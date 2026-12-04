@@ -185,6 +185,12 @@ export const routes: Routes = [
         data: { permission: 'analytics' }
       },
       {
+        path: 'assistant',
+        loadComponent: () => import('./admin/assistant/assistant.component').then(m => m.AssistantComponent),
+        canActivate: [permissionGuard],
+        data: { permission: 'assistant' }
+      },
+      {
         path: 'ai-marketing',
         loadComponent: () => import('./admin/ai-marketing/ai-marketing.component').then(m => m.AiMarketingComponent),
         canActivate: [permissionGuard, premiumGuard],

@@ -18,6 +18,7 @@ export const PERMISSIONS = {
   dashboard: MANAGEMENT,
   notifications: MANAGEMENT,
   analytics: MANAGEMENT,
+  assistant: MANAGEMENT,
   aiMarketing: OWNER,
   reviews: OWNER,
   menu: MANAGEMENT,
@@ -118,7 +119,7 @@ export type NavGroup = typeof NAV_GROUPS[number];
 
 /** Icon names map to Lucide icons in shared/components/sidebar. */
 export type NavIcon =
-  | 'dashboard' | 'analytics' | 'takeOrder' | 'tables' | 'waitlist' | 'reservations'
+  | 'dashboard' | 'analytics' | 'assistant' | 'takeOrder' | 'tables' | 'waitlist' | 'reservations'
   | 'bills' | 'udhaar' | 'menu' | 'inventory' | 'website' | 'aiMarketing' | 'reviews'
   | 'staff' | 'settings' | 'billing' | 'notifications' | 'printStation' | 'rooms' | 'roomService' | 'customers' | 'accounting' | 'purchases';
 
@@ -137,6 +138,7 @@ export interface NavItem {
 export const NAV_ITEMS: NavItem[] = [
   { path: '/admin/dashboard', icon: 'dashboard', label: 'Dashboard', group: 'Overview', permission: 'dashboard' },
   { path: '/admin/analytics', icon: 'analytics', label: 'Analytics', group: 'Overview', permission: 'analytics' },
+  { path: '/admin/assistant', icon: 'assistant', label: 'Ask AI', group: 'Overview', permission: 'assistant' },
   { path: '/admin/notifications', icon: 'notifications', label: 'Notifications', group: 'Overview', permission: 'notifications' },
   { path: '/waiter', icon: 'takeOrder', label: 'Take Order', group: 'Floor', permission: 'takeOrder' },
   { path: '/admin/tables', icon: 'tables', label: 'Tables', group: 'Floor', permission: 'tables' },
@@ -153,7 +155,7 @@ export const NAV_ITEMS: NavItem[] = [
   { path: '/admin/menu', icon: 'menu', label: 'Menu', group: 'Menu & Stock', permission: 'menu' },
   { path: '/admin/inventory', icon: 'inventory', label: 'Inventory', group: 'Menu & Stock', permission: 'inventory', premium: true },
   { path: '/admin/website', icon: 'website', label: 'Website', group: 'Grow', permission: 'website' },
-  { path: '/admin/ai-marketing', icon: 'aiMarketing', label: 'AI Marketing', group: 'Grow', permission: 'aiMarketing', premium: true },
+  { path: '/admin/ai-marketing', icon: 'aiMarketing', label: 'AI Post Writer', group: 'Grow', permission: 'aiMarketing', premium: true },
   { path: '/admin/reviews', icon: 'reviews', label: 'Reviews', group: 'Grow', permission: 'reviews', premium: true },
   { path: '/admin/staff', icon: 'staff', label: 'Staff', group: 'Manage', permission: 'staff' },
   { path: '/admin/settings', icon: 'settings', label: 'Settings', group: 'Manage', permission: 'settings' },

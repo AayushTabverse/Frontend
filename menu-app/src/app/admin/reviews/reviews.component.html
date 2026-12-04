@@ -1,11 +1,26 @@
 <div class="page-header">
       <h1>⭐ Google Reviews</h1>
+      <div class="connection" *ngIf="status">
+        <ng-container *ngIf="ready; else notReady">
+          <span class="conn-pill ok">● {{ status.locationName }}</span>
+          <span class="conn-sync" *ngIf="status.lastSyncedAt">Synced {{ status.lastSyncedAt | date:'d MMM, h:mm a' }}</span>
+          <button class="btn-sync" (click)="syncNow()" [disabled]="busy === 'sync'">{{ busy === 'sync' ? '⏳ Syncing…' : '🔄 Sync now' }}</button>
+        </ng-container>
+        <ng-template #notReady>
+          <button class="conn-pill off" (click)="switchTab('setup')">○ Google not connected · Set up</button>
+        </ng-template>
+      </div>
+    </div>
+
+    <div class="setup-alert" *ngIf="status?.lastError && activeTab !== 'setup'">
+      ⚠️ {{ status?.lastError }} <button (click)="switchTab('setup')">Open setup</button>
     </div>
 
     <!-- Tabs -->
     <div class="tabs">
       <button [class.active]="activeTab === 'reviews'" (click)="switchTab('reviews')">💬 Reviews</button>
       <button [class.active]="activeTab === 'analytics'" (click)="switchTab('analytics')">📊 Analytics</button>
+      <button [class.active]="activeTab === 'setup'" (click)="switchTab('setup')">⚙️ Google setup <span class="tab-dot" *ngIf="status && !ready"></span></button>
     </div>
 
     <!-- REVIEWS TAB -->
@@ -37,7 +52,8 @@
       <!-- Filter -->
       <div class="filter-bar">
         <span class="filter-label">Filter:</span>
-        <button [class.active]="sentimentFilter === ''" (click)="filterBySentiment('')">All</button>
+        <button [class.active]="sentimentFilter === '' && !unrepliedOnly" (click)="filterBySentiment('')">All</button>
+        <button [class.active]="unrepliedOnly" (click)="filterBySentiment('', true)">↩️ Not replied</button>
         <button [class.active]="sentimentFilter === 'Positive'" (click)="filterBySentiment('Positive')">😊 Positive</button>
         <button [class.active]="sentimentFilter === 'Neutral'" (click)="filterBySentiment('Neutral')">😐 Neutral</button>
         <button [class.active]="sentimentFilter === 'Negative'" (click)="filterBySentiment('Negative')">😞 Negative</button>
@@ -72,15 +88,19 @@
           </div>
 
           <!-- Existing Reply -->
-          <div class="existing-reply" *ngIf="review.replyText && activeReplyId !== review.id">
-            <div class="reply-label">↩️ Your reply <span class="reply-date">{{ review.repliedAt | date:'dd MMM' }}</span></div>
+          <div class="existing-reply" *ngIf="review.replyText && activeReplyId !== review.id" [class.local-only]="!review.replyOnGoogle">
+            <div class="reply-label">↩️ Your reply <span class="reply-date">{{ review.repliedAt | date:'dd MMM' }}</span>
+              <span class="reply-state ok" *ngIf="review.replyOnGoogle">✓ On Google</span>
+              <span class="reply-state warn" *ngIf="!review.replyOnGoogle" [title]="review.replyError || ''">⚠ Saved here only</span>
+            </div>
             <p>{{ review.replyText }}</p>
+            <p class="reply-error" *ngIf="!review.replyOnGoogle && review.replyError">{{ review.replyError }}</p>
           </div>
 
           <!-- Reply Actions -->
           <div class="review-actions" *ngIf="activeReplyId !== review.id">
             <button class="btn-reply" (click)="openReply(review)">
-              {{ review.replyText ? '✏️ Edit Reply' : '💬 Reply' }}
+              {{ review.replyText ? (review.replyOnGoogle ? '✏️ Edit reply' : '↻ Edit / post again') : '💬 Reply' }}
             </button>
           </div>
 
@@ -89,13 +109,14 @@
             <div class="reply-editor-header">
               <h4>{{ review.replyText ? 'Edit Reply' : 'Reply to ' + review.authorName }}</h4>
               <button class="btn-ai-generate" (click)="generateReply(review.id)" [disabled]="generatingReply">
-                {{ generatingReply ? '⏳ Generating...' : '🤖 AI Generate Reply' }}
+                {{ generatingReply ? '⏳ Writing…' : '✨ Suggest a reply' }}
               </button>
             </div>
-            <textarea [(ngModel)]="editedReply" rows="4" placeholder="Type your reply..."></textarea>
+            <textarea [(ngModel)]="editedReply" rows="4" maxlength="4000" placeholder="Type your reply, or let AI suggest one…"></textarea>
+            <p class="reply-error" *ngIf="replyError">{{ replyError }}</p>
             <div class="reply-editor-actions">
               <button class="btn-post-reply" (click)="postReply(review.id)" [disabled]="postingReply || !editedReply.trim()">
-                {{ postingReply ? 'Saving...' : '✅ Save Reply' }}
+                {{ postingReply ? 'Posting…' : ready ? '✅ Post reply on Google' : '✅ Save reply' }}
               </button>
               <button class="btn-cancel" (click)="cancelReply()">Cancel</button>
             </div>
@@ -103,7 +124,12 @@
         </div>
 
         <div *ngIf="reviewsData.reviews.length === 0" class="empty-state">
-          <p>No reviews yet. Reviews will appear here once synced from Google Business Profile.</p>
+          <p *ngIf="ready && (sentimentFilter || unrepliedOnly)">No reviews match this filter.</p>
+          <p *ngIf="ready && !sentimentFilter && !unrepliedOnly">No reviews yet. New Google reviews appear here automatically.</p>
+          <ng-container *ngIf="!ready">
+            <p>Connect your Google Business Profile to see and answer your Google reviews here.</p>
+            <button class="btn-post-reply" (click)="switchTab('setup')">⚙️ Set up Google</button>
+          </ng-container>
         </div>
       </div>
 
@@ -215,6 +241,108 @@
               </tbody>
             </table>
           </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SETUP TAB -->
+    <div *ngIf="activeTab === 'setup'" class="tab-content setup">
+      <div class="setup-msg ok" *ngIf="setupMessage">✓ {{ setupMessage }}</div>
+      <div class="setup-msg err" *ngIf="(setupError || status?.lastError) && !locationsError">⚠️ {{ setupError || status?.lastError }}</div>
+
+      <!-- Step 1: server -->
+      <div class="card step" [class.done]="status?.serverConfigured">
+        <div class="step-head">
+          <span class="step-num">{{ status?.serverConfigured ? '✓' : '1' }}</span>
+          <div>
+            <h3>Tabverse's Google connection</h3>
+            <p *ngIf="status?.serverConfigured">Ready. Google sign-in is set up on this server.</p>
+            <p *ngIf="status && !status.serverConfigured">Not set up on this server yet. This is a one-time job for the Tabverse admin (not each restaurant).</p>
+          </div>
+          <button class="btn-link" (click)="showAdminSteps = !showAdminSteps">{{ showAdminSteps ? 'Hide steps' : 'How to enable' }}</button>
+        </div>
+        <ol class="admin-steps" *ngIf="showAdminSteps || (status && !status.serverConfigured)">
+          <li><strong>Create a Google Cloud project</strong> at <a href="https://console.cloud.google.com/projectcreate" target="_blank" rel="noopener">console.cloud.google.com</a> (e.g. "Tabverse").</li>
+          <li><strong>Enable 3 APIs</strong> in APIs &amp; Services → Library: <em>My Business Account Management API</em>, <em>My Business Business Information API</em> and <em>Google My Business API</em> (reviews).</li>
+          <li><strong>Request Business Profile API access</strong> with Google's form at
+            <a href="https://developers.google.com/my-business/content/prereqs" target="_blank" rel="noopener">developers.google.com/my-business</a>.
+            Use the project number from step 1. Google reviews it (usually a few days to 2 weeks); until approved, the APIs return "quota 0" errors.</li>
+          <li><strong>OAuth consent screen</strong>: External, app name "Tabverse", support email, your logo, privacy-policy and terms links, and the scope
+            <code>https://www.googleapis.com/auth/business.manage</code>. Publish the app (Google may ask to verify it because the scope is sensitive).</li>
+          <li><strong>Credentials → Create OAuth client ID → Web application.</strong> Add this <em>Authorized redirect URI</em>:
+            <span class="uri"><code>{{ status?.redirectUri || 'https://your-domain/admin/reviews?oauth=google' }}</code>
+              <button (click)="copyRedirectUri()" *ngIf="status?.redirectUri">{{ copiedUri ? '✓' : 'Copy' }}</button></span>
+            <small>The redirect URI must end in <code>/admin/reviews?oauth=google</code> on your Tabverse domain.</small></li>
+          <li><strong>Put the keys on the server</strong> in <code>appsettings.json</code> → <code>"Google": &#123; "ClientId", "ClientSecret", "RedirectUri" &#125;</code>, then restart the backend.</li>
+        </ol>
+      </div>
+
+      <!-- Step 2: connect -->
+      <div class="card step" [class.done]="status?.connected" [class.disabled]="!status?.serverConfigured">
+        <div class="step-head">
+          <span class="step-num">{{ status?.connected ? '✓' : '2' }}</span>
+          <div>
+            <h3>Connect your Google account</h3>
+            <p *ngIf="!status?.connected">Sign in with the Google account that owns or manages your restaurant on Google Maps.</p>
+            <p *ngIf="status?.connected">Connected.</p>
+          </div>
+          <button class="btn-primary" *ngIf="!status?.connected" (click)="connect()" [disabled]="!status?.serverConfigured || busy === 'connect'">
+            {{ busy === 'connect' ? '⏳ Connecting…' : 'Connect with Google' }}
+          </button>
+          <button class="btn-link danger" *ngIf="status?.connected" (click)="disconnect()" [disabled]="busy === 'disconnect'">Disconnect</button>
+        </div>
+      </div>
+
+      <!-- Step 3: business -->
+      <div class="card step" [class.done]="ready" [class.disabled]="!status?.connected">
+        <div class="step-head">
+          <span class="step-num">{{ ready ? '✓' : '3' }}</span>
+          <div>
+            <h3>Pick your business</h3>
+            <p *ngIf="ready">Showing reviews of <strong>{{ status?.locationName }}</strong>.</p>
+            <p *ngIf="!ready">Choose which Google listing is this restaurant.</p>
+          </div>
+          <button class="btn-link" *ngIf="ready && locations === null" (click)="changeBusiness()">Change</button>
+        </div>
+        <div class="locations" *ngIf="status?.connected && (locations !== null || locationsLoading)">
+          <div class="muted" *ngIf="locationsLoading">Loading your businesses from Google…</div>
+          <div class="locations-error" *ngIf="!locationsLoading && locationsError">
+            ⚠️ {{ locationsError }}
+            <button class="btn-link" (click)="loadLocations()">Try again</button>
+          </div>
+          <div class="muted" *ngIf="!locationsLoading && !locationsError && locations?.length === 0">No businesses found for this Google account. Make sure it's an owner or manager of the listing.</div>
+          <label class="location" *ngFor="let l of locations" [class.active]="selectedLocationId === l.id">
+            <input type="radio" name="location" [value]="l.id" [(ngModel)]="selectedLocationId" />
+            <span><strong>{{ l.name }}</strong><small *ngIf="l.address">{{ l.address }}</small></span>
+          </label>
+          <button class="btn-primary" *ngIf="locations?.length" (click)="saveLocation()" [disabled]="!selectedLocationId || busy === 'location'">
+            {{ busy === 'location' ? '⏳ Syncing reviews…' : 'Use this business' }}
+          </button>
+        </div>
+      </div>
+
+      <!-- Step 4: options -->
+      <div class="card step" [class.disabled]="!status?.connected">
+        <div class="step-head">
+          <span class="step-num">⚙</span>
+          <div><h3>Options</h3></div>
+        </div>
+        <div class="options">
+          <label class="check"><input type="checkbox" [(ngModel)]="settings.autoSync" [disabled]="!status?.connected" />
+            Fetch new reviews automatically (every 6 hours)</label>
+          <label>Alert me for new reviews of
+            <select [(ngModel)]="settings.alertAtOrBelow" [disabled]="!status?.connected">
+              <option [ngValue]="0">never</option>
+              <option [ngValue]="1">1★</option>
+              <option [ngValue]="2">2★ or less</option>
+              <option [ngValue]="3">3★ or less</option>
+            </select>
+          </label>
+          <label>Sign AI-suggested replies with
+            <input [(ngModel)]="settings.replySignature" maxlength="100" placeholder="e.g. – Team Spice Garden" [disabled]="!status?.connected" />
+          </label>
+          <button class="btn-primary" (click)="saveSettings()" [disabled]="!status?.connected || busy === 'settings'">Save options</button>
+          <p class="muted" *ngIf="status && !status.aiConfigured">AI isn't set up on this server (OpenAI key missing): reviews are sorted by stars only and reply suggestions are off.</p>
         </div>
       </div>
     </div>

@@ -1,4 +1,43 @@
 {
+  "assistant": {
+    "title": "Ask AI",
+    "subtitle": "Ask anything about {{name}}: sales, dishes, tables, stock, customers, staff, udhaar…",
+    "placeholder": "Ask a question, e.g. What's my best seller today?",
+    "send": "Ask",
+    "newChat": "New chat",
+    "thinking": "Looking at your data…",
+    "basedOn": "Based on",
+    "left": "{{count}} questions left today",
+    "error": "Couldn't get an answer. Please try again.",
+    "hint": "Answers come only from your Tabverse data. Check important numbers before acting on them.",
+    "sources": {
+      "sales": "sales",
+      "today": "today",
+      "dish sales": "dish sales",
+      "orders": "orders",
+      "tables": "tables",
+      "menu": "menu",
+      "inventory": "inventory",
+      "customers": "customers",
+      "udhaar": "udhaar",
+      "payments": "payments",
+      "expenses": "expenses",
+      "staff": "staff",
+      "reservations": "reservations",
+      "loyalty": "loyalty",
+      "reviews": "reviews"
+    },
+    "suggestions": [
+      "What's my best seller today?",
+      "How are sales this week compared to last week?",
+      "Which items are low or out of stock?",
+      "Who are my top 5 customers?",
+      "Which tables are occupied right now?",
+      "How much udhaar is pending, and from whom?",
+      "Which dishes didn't sell this month?",
+      "What were my busiest hours yesterday?"
+    ]
+  },
   "cart": {
     "back": "← Back",
     "title": "Your Cart",
@@ -164,6 +203,7 @@
     "items": {
       "dashboard": "Dashboard",
       "analytics": "Analytics",
+      "assistant": "Ask AI",
       "notifications": "Notifications",
       "takeOrder": "Take Order",
       "tables": "Tables",
@@ -177,7 +217,7 @@
       "menu": "Menu",
       "inventory": "Inventory",
       "website": "Website",
-      "aiMarketing": "AI Marketing",
+      "aiMarketing": "AI Post Writer",
       "reviews": "Reviews",
       "staff": "Staff",
       "settings": "Settings",

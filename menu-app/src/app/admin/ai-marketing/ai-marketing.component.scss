@@ -1,366 +1,155 @@
 @use 'ui';
 
-/* AI Marketing Hub — building blocks from styles/_ui.scss */
+/* AI Post Writer — building blocks from styles/_ui.scss */
 
-.page-header { @include ui.page-header; }
+.page-header {
+  @include ui.page-header;
+  align-items: flex-start;
+  gap: 12px;
+  flex-wrap: wrap;
+  .subtitle { margin: 4px 0 0; color: var(--ui-text-2); font-size: 0.9rem; max-width: 620px; }
+}
 
-// ── Tabs ──
+.usage {
+  display: flex; gap: 8px; flex-wrap: wrap;
+  span { @include ui.badge(neutral); padding: 6px 12px; font-size: 0.8rem; }
+}
+
+.alert { margin-bottom: 14px; &.warn { @include ui.alert(warning); } &.error { @include ui.alert(danger); margin: 12px 0 0; } }
+
 .tabs {
   @include ui.tabs;
   display: flex;
+  width: max-content;
+  max-width: 100%;
   margin-bottom: 16px;
-  button { @include ui.tab; flex: 1; justify-content: center; }
+  button { @include ui.tab; }
 }
 
 .card {
-  @include ui.card(24px);
-  margin-bottom: 16px;
-  h2 { @include ui.section-title; font-size: 1.1rem; margin-bottom: 16px; }
+  @include ui.card(22px);
+  h2 { @include ui.section-title; font-size: 1rem; margin: 18px 0 10px; &:first-child { margin-top: 0; } }
 }
 
-// ── Generator ──
-.generator-section {
+.writer {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
   gap: 16px;
   align-items: start;
-
-  @media (max-width: 900px) {
-    grid-template-columns: 1fr;
-  }
+  @media (max-width: 960px) { grid-template-columns: minmax(0, 1fr); }
 }
 
-.form-grid {
+.type-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 16px;
-
-  @media (max-width: 600px) {
-    grid-template-columns: 1fr;
-  }
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 8px;
+}
+.type-card {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 2px;
+  padding: 12px;
+  border: 1.5px solid var(--ui-border-strong);
+  border-radius: var(--ui-radius);
+  background: var(--ui-surface-solid);
+  color: var(--ui-text);
+  font: inherit; text-align: left; cursor: pointer;
+  .type-icon { font-size: 1.4rem; }
+  strong { font-size: 0.9rem; }
+  small { color: var(--ui-text-3); font-size: 0.75rem; line-height: 1.3; }
+  &.active { border-color: var(--ui-accent); background: var(--ui-accent-soft); }
+  &:disabled { opacity: 0.45; cursor: not-allowed; }
 }
 
-.form-group {
+.field {
   @include ui.field;
-
-  label {
-    @include ui.label;
-    .optional { font-weight: 400; color: var(--ui-text-3); }
-  }
-
+  margin: 14px 0 0;
+  label { @include ui.label; .optional { font-weight: 400; color: var(--ui-text-3); } }
   input { @include ui.input; }
   select { @include ui.select; }
   textarea { @include ui.textarea; }
+  &.extra { margin-top: 18px; }
+}
+.hint { @include ui.field-hint; display: block; margin-top: 6px; }
+
+.chips {
+  display: flex; flex-wrap: wrap; gap: 6px;
+  button { @include ui.chip; height: 30px; border-radius: 999px; font-size: 0.8rem; &.active { border-color: var(--ui-accent); color: var(--ui-accent-text); } }
 }
 
-.btn-generate {
-  @include ui.btn-primary;
-  width: 100%;
-  height: 44px;
-  font-size: 0.95rem;
-  &:disabled { cursor: wait; }
+.review-pick { display: flex; flex-direction: column; gap: 6px; max-height: 260px; overflow-y: auto; }
+.review-option {
+  display: flex; gap: 8px; align-items: flex-start;
+  padding: 10px; border: 1px solid var(--ui-border); border-radius: var(--ui-radius-sm);
+  font-size: 0.85rem; font-weight: 400; cursor: pointer;
+  strong { color: var(--ui-warning-text); margin-right: 4px; }
+  input { margin-top: 3px; }
+  &.active { border-color: var(--ui-accent); background: var(--ui-accent-soft); }
 }
 
-.limit-error {
-  @include ui.alert(warning);
-  margin-top: 12px;
-  font-weight: 500;
-  .limit-icon { font-size: 1.1rem; }
+.segmented {
+  display: flex; flex-wrap: wrap; gap: 6px;
+  button {
+    @include ui.chip;
+    height: 38px; padding: 0 14px; border-radius: 10px; font-size: 0.85rem;
+    small { color: var(--ui-text-3); font-weight: 500; }
+    &.active { background: var(--ui-text); border-color: var(--ui-text); color: var(--ui-surface-solid); small { color: inherit; opacity: 0.8; } }
+    &:disabled { opacity: 0.45; cursor: not-allowed; }
+  }
 }
 
-// ── Preview card ──
-.preview-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 12px;
+.btn-write { @include ui.btn-primary; width: 100%; height: 48px; margin-top: 18px; font-size: 1rem; }
+
+// ── Result ──
+.preview-card { position: sticky; top: 16px; @media (max-width: 960px) { position: static; } }
+
+.generating { display: flex; align-items: center; gap: 10px; padding: 40px 0; justify-content: center; color: var(--ui-text-2); }
+.pulse {
+  width: 12px; height: 12px; border-radius: 50%; background: var(--ui-accent);
+  animation: pulse 1.2s infinite ease-in-out;
+}
+@keyframes pulse { 0%, 100% { transform: scale(0.8); opacity: 0.5; } 50% { transform: scale(1.2); opacity: 1; } }
+
+.preview-meta {
+  display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px;
+  span { @include ui.badge(neutral); }
+  .posted { @include ui.badge(success); }
 }
 
-.content-type-label {
-  font-size: 0.8rem;
-  color: var(--ui-text-2);
-  font-weight: 500;
-}
+.preview-image { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: var(--ui-radius); display: block; }
+.ai-tag { @include ui.badge(violet); margin-top: 6px; display: inline-block; }
 
-.preview-image {
-  margin-bottom: 16px;
-  border-radius: var(--ui-radius);
-  border: 1px solid var(--ui-border);
-  overflow: hidden;
+.post-text { @include ui.textarea; margin-top: 10px; font-size: 0.95rem; line-height: 1.5; }
 
-  img { width: 100%; height: auto; display: block; }
-}
-
-.preview-text {
-  font-size: 0.95rem;
-  line-height: 1.6;
-  color: var(--ui-text);
-  white-space: pre-wrap;
-  margin: 0 0 12px;
-}
-
-.preview-hashtags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-bottom: 12px;
-}
-
-.hashtag { @include ui.badge(info); font-size: 0.78rem; padding: 4px 10px; }
-
-.preview-caption {
-  font-size: 0.85rem;
-  color: var(--ui-text-2);
-  font-style: italic;
-  strong { color: var(--ui-text); }
+.hashtags {
+  display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px;
+  span { color: var(--ui-info-text); font-size: 0.82rem; font-weight: 600; }
+  &.small span { font-size: 0.75rem; }
 }
 
 .preview-actions {
-  display: flex;
-  gap: 8px;
-  margin-top: 16px;
-  flex-wrap: wrap;
+  display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px;
+  .btn-primary { @include ui.btn-primary; }
+  .btn-secondary { @include ui.btn-secondary; text-decoration: none; }
+  .btn-ghost { @include ui.btn-ghost; }
 }
 
-.btn-copy, .btn-edit, .btn-regenerate { @include ui.btn-secondary; @include ui.btn-sm; }
-.btn-approve { @include ui.btn-success; @include ui.btn-sm; }
-.btn-reject { @include ui.btn-danger; @include ui.btn-sm; }
-
-.schedule-row {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-top: 12px;
-  padding-top: 12px;
-  border-top: 1px solid var(--ui-border);
-
-  label { @include ui.label; white-space: nowrap; }
-  input { @include ui.input; @include ui.btn-sm; width: auto; flex: 1; min-width: 0; font-weight: 400; }
+// ── My posts ──
+.post-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; }
+.post-card { display: flex; flex-direction: column; padding: 16px; }
+.post-image { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: var(--ui-radius-sm); margin-bottom: 8px; }
+.post-text-view {
+  margin: 0; font-size: 0.88rem; line-height: 1.45; white-space: pre-wrap;
+  display: -webkit-box; -webkit-line-clamp: 6; line-clamp: 6; -webkit-box-orient: vertical; overflow: hidden;
+}
+.post-date { margin-top: 8px; font-size: 0.75rem; color: var(--ui-text-3); }
+.post-actions {
+  display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; padding-top: 12px;
+  button { @include ui.btn-secondary; @include ui.btn-sm; &.danger { color: var(--ui-danger-text); } }
 }
 
-// ── Generating animation ──
-.generating-animation {
-  text-align: center;
-  padding: 40px 20px;
-
-  p { color: var(--ui-text-2); margin: 16px 0 0; font-size: 0.95rem; }
-}
-
-.pulse-dot {
-  width: 20px;
-  height: 20px;
-  background: var(--ui-accent);
-  border-radius: 50%;
-  margin: 0 auto;
-  animation: pulse 1.2s infinite;
-}
-
-@keyframes pulse {
-  0%, 100% { transform: scale(1); opacity: 1; }
-  50% { transform: scale(1.5); opacity: 0.5; }
-}
-
-// ── Status badges (also used on calendar dots) ──
-.badge { @include ui.badge(neutral); text-transform: uppercase; }
-
-.badge-draft { @include ui.tone(neutral); }
-.badge-approved, .badge-posted { @include ui.tone(success); }
-.badge-scheduled { @include ui.tone(info); }
-.badge-rejected, .badge-failed { @include ui.tone(danger); }
-
-// ── History ──
-.history-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 12px;
-  margin-bottom: 16px;
-
-  h2 { margin: 0; }
-}
-
-.filter-pills {
-  @include ui.tabs;
-  flex-wrap: wrap;
-  button { @include ui.tab; height: 30px; padding: 0 12px; font-size: 0.8rem; }
-}
-
-.post-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  gap: 16px;
-}
-
-.post-card {
-  @include ui.card(16px);
-  transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
-  &:hover { transform: translateY(-1px); border-color: var(--ui-border-strong); box-shadow: var(--ui-shadow-lg); }
-}
-
-.post-card-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 10px;
-}
-
-.post-platform {
-  font-size: 0.8rem;
-  color: var(--ui-text-2);
-}
-
-.post-card-image {
-  border-radius: var(--ui-radius-sm, 8px);
-  overflow: hidden;
-  margin-bottom: 10px;
-
-  img { width: 100%; height: 150px; object-fit: cover; display: block; }
-}
-
-.post-card-text {
-  font-size: 0.88rem;
-  color: var(--ui-text);
-  line-height: 1.5;
-  margin: 0 0 10px;
-}
-
-.post-card-meta {
-  display: flex;
-  justify-content: space-between;
-  font-size: 0.75rem;
-  color: var(--ui-text-3);
-  margin-bottom: 8px;
-}
-
-.post-card-hashtags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-}
-
-.hashtag-sm { @include ui.badge(info); padding: 2px 8px; font-size: 0.7rem; font-weight: 500; }
-
-.post-card-actions {
-  margin-top: 10px;
-  padding-top: 10px;
-  border-top: 1px solid var(--ui-border);
-}
-
-.btn-publish { @include ui.btn-success; @include ui.btn-sm; }
+.loading, .empty-state { @include ui.empty-state; grid-column: 1 / -1; }
 
 .pagination {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 16px;
-  margin-top: 16px;
-
+  display: flex; justify-content: center; align-items: center; gap: 12px; margin-top: 16px;
   button { @include ui.btn-secondary; @include ui.btn-sm; }
   span { font-size: 0.85rem; color: var(--ui-text-2); }
-}
-
-.empty-state, .loading { @include ui.empty-state; }
-.post-grid .empty-state { grid-column: 1 / -1; }
-
-// ── Calendar ──
-.calendar-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 16px;
-
-  h2 { margin: 0; }
-}
-
-.btn-nav { @include ui.btn-secondary; @include ui.btn-sm; font-size: 1rem; }
-
-.calendar-grid {
-  display: grid;
-  grid-template-columns: repeat(7, 1fr);
-  gap: 4px;
-}
-
-.calendar-day-header {
-  @include ui.eyebrow;
-  text-align: center;
-  padding: 8px;
-}
-
-.calendar-day {
-  @include ui.inset-panel(6px);
-  min-height: 80px;
-  border-radius: var(--ui-radius-sm, 8px);
-
-  &.empty { background: transparent; border-color: transparent; }
-  &.has-posts { background: var(--ui-accent-soft); border-color: var(--ui-accent); }
-}
-
-.day-number {
-  font-size: 0.8rem;
-  font-weight: 600;
-  color: var(--ui-text);
-}
-
-.day-posts {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  margin-top: 4px;
-  flex-wrap: wrap;
-}
-
-.day-post-dot {
-  font-size: 0.7rem;
-  padding: 2px 4px;
-  border-radius: 4px;
-}
-
-.more-posts {
-  font-size: 0.7rem;
-  color: var(--ui-text-3);
-}
-
-// ── Connections ──
-.connections-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-  gap: 16px;
-  margin-bottom: 16px;
-}
-
-.connection-card {
-  @include ui.inset-panel(20px);
-  display: flex;
-  align-items: center;
-  gap: 16px;
-}
-
-.connection-icon { font-size: 2rem; }
-
-.connection-info {
-  flex: 1;
-
-  h3 { margin: 0 0 4px; font-size: 1rem; font-weight: 650; color: var(--ui-text); }
-
-  .connected { color: var(--ui-success-text); font-size: 0.85rem; margin: 0; }
-  .not-connected { color: var(--ui-text-3); font-size: 0.85rem; margin: 0; }
-  .expires { font-size: 0.75rem; color: var(--ui-text-3); margin: 4px 0 0; }
-}
-
-.btn-connect { @include ui.btn-primary; @include ui.btn-sm; }
-.btn-disconnect { @include ui.btn-danger; @include ui.btn-sm; }
-
-.info-box {
-  @include ui.alert(info);
-  display: block;
-  padding: 16px;
-
-  p { margin: 0; font-size: 0.85rem; line-height: 1.6; }
-}
-
-.section-desc {
-  color: var(--ui-text-2);
-  font-size: 0.9rem;
-  margin: -8px 0 16px;
 }

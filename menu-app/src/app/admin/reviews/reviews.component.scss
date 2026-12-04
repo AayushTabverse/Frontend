@@ -378,3 +378,95 @@
 }
 
 .empty-state, .loading { @include ui.empty-state; }
+
+// ── Connection status ──
+.page-header { flex-wrap: wrap; gap: 10px; }
+.connection { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.conn-pill {
+  padding: 5px 12px; border-radius: 999px; font-size: 0.8rem; font-weight: 600; border: 1px solid transparent;
+  &.ok { background: var(--ui-success-soft); color: var(--ui-success-text); }
+  &.off { background: var(--ui-warning-soft); color: var(--ui-warning-text); border-color: var(--ui-warning); cursor: pointer; font: inherit; font-size: 0.8rem; font-weight: 600; }
+}
+.conn-sync { font-size: 0.78rem; color: var(--ui-text-3); }
+.btn-sync { @include ui.btn-secondary; @include ui.btn-sm; }
+.setup-alert {
+  @include ui.alert(warning); margin-bottom: 12px;
+  button { @include ui.btn-secondary; @include ui.btn-sm; margin-left: 8px; }
+}
+.tab-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--ui-warning); margin-left: 4px; }
+
+// ── Reply status ──
+.reply-state {
+  margin-left: 6px; padding: 1px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 700;
+  &.ok { background: var(--ui-success-soft); color: var(--ui-success-text); }
+  &.warn { background: var(--ui-warning-soft); color: var(--ui-warning-text); }
+}
+.existing-reply.local-only { border-left-color: var(--ui-warning) !important; }
+.reply-error { margin: 6px 0 0; font-size: 0.8rem; color: var(--ui-danger-text); }
+
+// ── Setup ──
+.setup { max-width: 860px; }
+.setup-msg {
+  margin-bottom: 12px;
+  &.ok { @include ui.alert(success); }
+  &.err { @include ui.alert(danger); }
+}
+.step {
+  margin-bottom: 12px;
+  &.disabled { opacity: 0.55; }
+  h3 { margin: 0 0 2px; font-size: 1rem; }
+  p { margin: 0; font-size: 0.88rem; color: var(--ui-text-2); }
+}
+.step-head { display: flex; align-items: flex-start; gap: 12px; > div { flex: 1; min-width: 0; } }
+.step-num {
+  display: grid; place-items: center; flex-shrink: 0;
+  width: 30px; height: 30px; border-radius: 50%;
+  background: var(--ui-surface-muted); font-weight: 800; color: var(--ui-text-2);
+  .done & { background: var(--ui-success); color: #fff; }
+}
+.btn-primary { @include ui.btn-primary; flex-shrink: 0; }
+.btn-link {
+  @include ui.btn-ghost; @include ui.btn-sm; flex-shrink: 0; color: var(--ui-accent-text);
+  &.danger { color: var(--ui-danger-text); }
+}
+.admin-steps {
+  margin: 14px 0 0 42px; padding-left: 18px;
+  font-size: 0.88rem; line-height: 1.55; color: var(--ui-text);
+  li { margin-bottom: 8px; }
+  a { color: var(--ui-accent-text); }
+  code { padding: 1px 5px; border-radius: 4px; background: var(--ui-surface-muted); font-size: 0.8rem; overflow-wrap: anywhere; }
+  small { display: block; color: var(--ui-text-3); }
+  .uri {
+    display: flex; align-items: center; gap: 6px; margin: 4px 0;
+    button { @include ui.btn-secondary; @include ui.btn-sm; height: 26px; }
+  }
+}
+.locations {
+  display: flex; flex-direction: column; gap: 8px; margin: 14px 0 0 42px;
+  .btn-primary { align-self: flex-start; }
+}
+.location {
+  display: flex; gap: 10px; align-items: flex-start;
+  padding: 10px 12px; border: 1px solid var(--ui-border); border-radius: var(--ui-radius-sm); cursor: pointer;
+  span { display: flex; flex-direction: column; }
+  small { color: var(--ui-text-3); font-size: 0.78rem; }
+  &.active { border-color: var(--ui-accent); background: var(--ui-accent-soft); }
+}
+.options {
+  display: flex; flex-direction: column; gap: 12px; margin: 12px 0 0 42px; font-size: 0.9rem;
+  label { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  select { @include ui.select; width: auto; }
+  input:not([type=checkbox]) { @include ui.input; width: auto; min-width: 240px; }
+  .btn-primary { align-self: flex-start; }
+}
+.muted { color: var(--ui-text-3); font-size: 0.85rem; }
+
+@media (max-width: 640px) {
+  .admin-steps, .locations, .options { margin-left: 0; }
+  .step-head { flex-wrap: wrap; }
+}
+
+.locations-error {
+  @include ui.alert(warning);
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 0.88rem;
+}

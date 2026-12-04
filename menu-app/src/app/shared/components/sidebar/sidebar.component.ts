@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { NavigationEnd, Router, RouterModule } from '@angular/router';
 import { Subscription, filter } from 'rxjs';
 import {
-  Armchair, Bell, BedDouble, BookOpenCheck, CalendarDays, ConciergeBell, Contact, ShoppingBasket, ChartLine, ChevronsLeft, ChevronsRight, ClipboardPen, CreditCard, Globe, Hourglass,
+  Armchair, Bell, BotMessageSquare, BedDouble, BookOpenCheck, CalendarDays, ConciergeBell, Contact, ShoppingBasket, ChartLine, ChevronsLeft, ChevronsRight, ClipboardPen, CreditCard, Globe, Hourglass,
   LayoutDashboard, LogOut, LucideAngularModule, LucideIconData, Moon, NotebookPen, Package, Printer, ReceiptText,
   Settings, Sparkles, Star, Sun, UtensilsCrossed, Users, X
 } from 'lucide-angular';
@@ -30,6 +30,7 @@ const NAV_ICONS: Record<NavIcon, LucideIconData> = {
   menu: UtensilsCrossed,
   inventory: Package,
   website: Globe,
+  assistant: BotMessageSquare,
   aiMarketing: Sparkles,
   reviews: Star,
   staff: Users,

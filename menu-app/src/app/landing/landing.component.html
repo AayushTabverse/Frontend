@@ -13,7 +13,7 @@
       <a (click)="scrollTo('features')">Features</a>
       <a (click)="scrollTo('how-it-works')">How It Works</a>
       <a (click)="scrollTo('pricing')">Pricing</a>
-      <a (click)="scrollTo('testimonials')">Reviews</a>
+      <a (click)="scrollTo('demos')">Demos</a>
     </div>
     <div class="nav-actions">
       <a routerLink="/admin/login" class="btn-ghost">Sign In</a>
@@ -82,13 +82,13 @@
         <div class="phone-notch"></div>
         <div class="phone-screen">
           <div class="mock-header">
-            <span>🍽️ The Spice Kitchen</span>
+            <span>The Spice Kitchen</span>
             <span class="mock-table">Table 5</span>
           </div>
-          <div class="mock-search">🔍 Search menu...</div>
-          <div class="mock-category active">🔥 Popular</div>
+          <div class="mock-search">Search menu...</div>
+          <div class="mock-category active">Popular</div>
           <div class="mock-item">
-            <div class="mock-item-img">🍛</div>
+            <div class="mock-item-img tone-1"><lucide-icon [img]="DrumstickIcon" [size]="22" [strokeWidth]="1.75"></lucide-icon></div>
             <div class="mock-item-info">
               <span class="mock-item-name">Butter Chicken</span>
               <span class="mock-item-price">₹349</span>
@@ -96,7 +96,7 @@
             <button class="mock-add">+</button>
           </div>
           <div class="mock-item">
-            <div class="mock-item-img">🥘</div>
+            <div class="mock-item-img tone-2"><lucide-icon [img]="FlameIcon" [size]="22" [strokeWidth]="1.75"></lucide-icon></div>
             <div class="mock-item-info">
               <span class="mock-item-name">Paneer Tikka</span>
               <span class="mock-item-price">₹249</span>
@@ -104,7 +104,7 @@
             <button class="mock-add">+</button>
           </div>
           <div class="mock-item">
-            <div class="mock-item-img">🍜</div>
+            <div class="mock-item-img tone-3"><lucide-icon [img]="SoupIcon" [size]="22" [strokeWidth]="1.75"></lucide-icon></div>
             <div class="mock-item-info">
               <span class="mock-item-name">Hakka Noodles</span>
               <span class="mock-item-price">₹199</span>
@@ -112,7 +112,7 @@
             <button class="mock-add pulse">+</button>
           </div>
           <div class="mock-cart">
-            <span>🛒 3 items</span>
+            <span>3 items</span>
             <span class="mock-cart-total">₹797 →</span>
           </div>
         </div>
@@ -120,7 +120,7 @@
     </div>
 
     <div class="floating-card card-order animate-float">
-      <span class="card-icon">📦</span>
+      <lucide-icon class="card-icon" [img]="BellIcon" [size]="20"></lucide-icon>
       <div>
         <span class="card-title">New Order!</span>
         <span class="card-sub">Table 5 · 3 items</span>
@@ -128,7 +128,7 @@
     </div>
 
     <div class="floating-card card-kitchen animate-float-delayed">
-      <span class="card-icon">👨‍🍳</span>
+      <lucide-icon class="card-icon" [img]="ChefIcon" [size]="20"></lucide-icon>
       <div>
         <span class="card-title">Kitchen Notified</span>
         <span class="card-sub">Preparing in 12 min</span>
@@ -136,7 +136,7 @@
     </div>
 
     <div class="floating-card card-ready animate-float-slow">
-      <span class="card-icon">✅</span>
+      <lucide-icon class="card-icon" [img]="CheckIcon" [size]="20"></lucide-icon>
       <div>
         <span class="card-title">Order Ready!</span>
         <span class="card-sub">Serve to Table 5</span>
@@ -150,29 +150,9 @@
   <div class="brands-container">
     <p class="brands-label">EVERYTHING YOU NEED TO RUN YOUR RESTAURANT DIGITALLY</p>
     <div class="why-strip">
-      <div class="why-item">
-        <span class="why-icon">⚡</span>
-        <span>Go Live in Minutes</span>
-      </div>
-      <div class="why-item">
-        <span class="why-icon">💳</span>
-        <span>No Credit Card Needed</span>
-      </div>
-      <div class="why-item">
-        <span class="why-icon">📱</span>
-        <span>Works on Any Device</span>
-      </div>
-      <div class="why-item">
-        <span class="why-icon">🔒</span>
-        <span>Secure & Reliable</span>
-      </div>
-      <div class="why-item">
-        <span class="why-icon">🎨</span>
-        <span>Your Own Brand Website</span>
-      </div>
-      <div class="why-item">
-        <span class="why-icon">🤖</span>
-        <span>AI-Powered Marketing</span>
+      <div class="why-item" *ngFor="let w of whyItems">
+        <lucide-icon class="why-icon" [img]="w.icon" [size]="18" [strokeWidth]="2"></lucide-icon>
+        <span>{{ w.text }}</span>
       </div>
     </div>
   </div>
@@ -184,134 +164,38 @@
     <div class="section-header">
       <span class="section-tag">FEATURES</span>
       <h2>Everything your restaurant needs.<br/><span class="gradient-text">Nothing it doesn't.</span></h2>
-      <p>From QR ordering to kitchen displays, TabVerse handles it all with zero friction.</p>
+      <p>Ordering, kitchen, billing, stock, staff and customers in one app, in Hindi, Gujarati or English.</p>
     </div>
 
     <div class="features-grid">
-      <div class="feature-card" [class.active]="activeFeature === 0" (mouseenter)="selectFeature(0)">
+      <div class="feature-card" *ngFor="let f of features; let i = index" [class.active]="activeFeature === i" (mouseenter)="selectFeature(i)">
         <div class="feature-icon-wrap">
-          <span class="feature-icon">📱</span>
+          <lucide-icon class="feature-icon" [img]="f.icon" [size]="26" [strokeWidth]="1.75"></lucide-icon>
           <div class="feature-glow"></div>
         </div>
-        <h3>QR Code Ordering</h3>
-        <p>Customers scan, browse, and order — no app downloads needed. Beautiful mobile menus with photos and descriptions.</p>
-        <div class="feature-tag">Zero Contact</div>
-      </div>
-
-      <div class="feature-card" [class.active]="activeFeature === 1" (mouseenter)="selectFeature(1)">
-        <div class="feature-icon-wrap">
-          <span class="feature-icon">🌐</span>
-          <div class="feature-glow"></div>
+        <h3>{{ f.title }}</h3>
+        <p>{{ f.text }}</p>
+        <div class="feature-tags">
+          <span class="feature-tag">{{ f.tag }}</span>
+          <span class="feature-tag new" *ngIf="f.isNew">New</span>
         </div>
-        <h3>Your Own Website</h3>
-        <p>Get a fully branded restaurant website with your menu, contact info, and online presence — built-in and ready to go.</p>
-        <div class="feature-tag">Branded</div>
-      </div>
-
-      <div class="feature-card" [class.active]="activeFeature === 2" (mouseenter)="selectFeature(2)">
-        <div class="feature-icon-wrap">
-          <span class="feature-icon">👨‍🍳</span>
-          <div class="feature-glow"></div>
-        </div>
-        <h3>Kitchen Display System</h3>
-        <p>Real-time order feed with priority sorting, status updates, and automatic notifications when food is ready.</p>
-        <div class="feature-tag">Real-Time</div>
-      </div>
-
-      <div class="feature-card" [class.active]="activeFeature === 3" (mouseenter)="selectFeature(3)">
-        <div class="feature-icon-wrap">
-          <span class="feature-icon">📒</span>
-          <div class="feature-glow"></div>
-        </div>
-        <h3>Due (Udhaar) Management</h3>
-        <p>Track customer dues, settle payments partially or fully, and never lose track of pending amounts again.</p>
-        <div class="feature-tag">Finance</div>
-      </div>
-
-      <div class="feature-card" [class.active]="activeFeature === 4" (mouseenter)="selectFeature(4)">
-        <div class="feature-icon-wrap">
-          <span class="feature-icon">🤖</span>
-          <div class="feature-glow"></div>
-        </div>
-        <h3>AI Marketing & Posts</h3>
-        <p>Generate stunning social media posts, promotional banners, and marketing content for your restaurant using AI.</p>
-        <div class="feature-tag">AI-Powered</div>
-      </div>
-
-      <div class="feature-card" [class.active]="activeFeature === 5" (mouseenter)="selectFeature(5)">
-        <div class="feature-icon-wrap">
-          <span class="feature-icon">📊</span>
-          <div class="feature-glow"></div>
-        </div>
-        <h3>Smart Analytics</h3>
-        <p>Track revenue, top-selling items, peak hours, dues, discounts, and order patterns with a beautiful dashboard.</p>
-        <div class="feature-tag">Data-Driven</div>
-      </div>
-
-      <div class="feature-card" [class.active]="activeFeature === 6" (mouseenter)="selectFeature(6)">
-        <div class="feature-icon-wrap">
-          <span class="feature-icon">🪑</span>
-          <div class="feature-glow"></div>
-        </div>
-        <h3>Table Management</h3>
-        <p>Auto-generated QR codes per table, occupancy tracking, multi-order sessions, and one-tap bill generation.</p>
-        <div class="feature-tag">Organized</div>
-      </div>
-
-      <div class="feature-card" [class.active]="activeFeature === 7" (mouseenter)="selectFeature(7)">
-        <div class="feature-icon-wrap">
-          <span class="feature-icon">🔔</span>
-          <div class="feature-glow"></div>
-        </div>
-        <h3>Call Waiter</h3>
-        <p>One-tap waiter calling with real-time notifications. No more waving hands or waiting — instant connection.</p>
-        <div class="feature-tag">Instant</div>
-      </div>
-
-      <div class="feature-card" [class.active]="activeFeature === 8" (mouseenter)="selectFeature(8)">
-        <div class="feature-icon-wrap">
-          <span class="feature-icon">📱</span>
-          <div class="feature-glow"></div>
-        </div>
-        <h3>AR Menu Preview</h3>
-        <p>Let customers see dishes in 3D augmented reality before ordering. The future of food visualization.</p>
-        <div class="feature-tag">Futuristic</div>
       </div>
     </div>
 
-    <!-- Extra features row -->
-    <div class="bonus-features">
-      <div class="bonus-item">
-        <span>🌙</span>
-        <span>Dark Mode</span>
-      </div>
-      <div class="bonus-item">
-        <span>👥</span>
-        <span>Staff Management</span>
-      </div>
-      <div class="bonus-item">
-        <span>🧾</span>
-        <span>Bill History & CSV</span>
-      </div>
-      <div class="bonus-item">
-        <span>🔐</span>
-        <span>Role-Based Access</span>
-      </div>
-      <div class="bonus-item">
-        <span>⚡</span>
-        <span>Real-Time Updates</span>
-      </div>
-      <div class="bonus-item">
-        <span>🖨️</span>
-        <span>PDF Bills & Receipts</span>
-      </div>
-      <div class="bonus-item">
-        <span>💰</span>
-        <span>Discount & Offers</span>
-      </div>
-      <div class="bonus-item">
-        <span>👤</span>
-        <span>Customer Profiles</span>
+    <!-- Everything else, grouped -->
+    <div class="feature-groups">
+      <h3 class="feature-groups-title">And everything else you need</h3>
+      <div class="feature-groups-grid">
+        <div class="feature-group" *ngFor="let g of featureGroups">
+          <h4>{{ g.title }}</h4>
+          <ul>
+            <li *ngFor="let item of g.items">
+              <lucide-icon [img]="CheckIcon" [size]="15" [strokeWidth]="2.5"></lucide-icon>
+              <span>{{ item.text }}</span>
+              <span class="mini-new" *ngIf="item.isNew">New</span>
+            </li>
+          </ul>
+        </div>
       </div>
     </div>
   </div>
@@ -399,6 +283,32 @@
   </div>
 </section>
 
+<!-- ── Demo Videos ── -->
+<section class="demos-section" id="demos">
+  <div class="section-container">
+    <div class="section-header">
+      <span class="section-tag">SEE IT IN ACTION</span>
+      <h2>Watch TabVerse<br/><span class="gradient-text">run a real service.</span></h2>
+      <p>Short screen recordings of the actual app. No slides, no mock-ups.</p>
+    </div>
+
+    <div class="demo-layout">
+      <div class="demo-list" role="tablist" aria-label="Demo videos">
+        <button *ngFor="let d of demos; let i = index" role="tab" [attr.aria-selected]="activeDemo === i"
+                [class.active]="activeDemo === i" (click)="selectDemo(i)">
+          <lucide-icon class="demo-icon" [img]="d.icon" [size]="22" [strokeWidth]="1.75"></lucide-icon>
+          <span class="demo-text"><strong>{{ d.title }}</strong><small>{{ d.desc }}</small></span>
+          <span class="demo-len">{{ d.length }}</span>
+        </button>
+      </div>
+      <div class="demo-player" [class.portrait]="demos[activeDemo].portrait">
+        <video #demoVideo [src]="'demos/' + demos[activeDemo].file + '.mp4'" [poster]="'demos/' + demos[activeDemo].file + '.jpg'"
+               controls playsinline muted preload="none" [attr.aria-label]="demos[activeDemo].title"></video>
+      </div>
+    </div>
+  </div>
+</section>
+
 <!-- ── Stats Section ── -->
 <section class="stats-section">
   <div class="section-container">
@@ -439,115 +349,80 @@
     <div class="cycle-toggle">
       <button [class.active]="billingCycle === 'monthly'" (click)="billingCycle = 'monthly'">Monthly</button>
       <button [class.active]="billingCycle === 'yearly'" (click)="billingCycle = 'yearly'">
-        Yearly <span class="save-badge">Save ~17%</span>
+        Yearly <span class="save-badge">Save up to 28%</span>
       </button>
     </div>
 
-    <div class="pricing-grid two-col">
-      <!-- Standard Plan -->
+    <div class="pricing-grid">
+      <!-- Lite -->
       <div class="price-card">
-        <div class="price-tier">Standard</div>
-        <div class="price-amount" *ngIf="billingCycle === 'monthly'">
+        <div class="price-tier">Lite</div>
+        <div class="price-amount">
           <span class="currency">₹</span>
-          <span class="amount">999</span>
-          <span class="period">/month</span>
+          <span class="amount">{{ billingCycle === 'yearly' ? '2,999' : '349' }}</span>
+          <span class="period">/{{ billingCycle === 'yearly' ? 'year' : 'month' }}</span>
         </div>
-        <div class="price-amount" *ngIf="billingCycle === 'yearly'">
-          <span class="currency">₹</span>
-          <span class="amount">9,999</span>
-          <span class="period">/year</span>
-        </div>
-        <p class="price-desc" *ngIf="billingCycle === 'yearly'">That's just ₹833/mo — save ₹1,989/yr</p>
-        <p class="price-desc" *ngIf="billingCycle === 'monthly'">Everything you need to run your restaurant digitally</p>
+        <p class="price-desc">{{ billingCycle === 'yearly' ? 'Just ₹250/month, billed yearly' : 'For cafés, takeaways and small counters' }}</p>
         <ul class="price-features">
-          <li>✓ Menu Management</li>
-          <li>✓ Order Management</li>
-          <li>✓ Table Management & QR Codes</li>
-          <li>✓ Kitchen Display System</li>
-          <li>✓ Dashboard & Analytics</li>
-          <li>✓ Bills & Due (Udhaar) Management</li>
-          <li>✓ Staff Management</li>
-          <li>✓ Website Builder</li>
-          <li>✓ Waiter App</li>
-          <li>✓ Dark Mode</li>
+          <li>Menu with Hindi &amp; Gujarati</li>
+          <li>Billing, GST &amp; udhaar</li>
+          <li>QR ordering at tables</li>
+          <li>Takeaway counter with packing charges</li>
+          <li>Kitchen display &amp; auto KOT printing</li>
+          <li>Daily sales dashboard</li>
+          <li class="limit">Up to 3 staff logins · 10 tables</li>
         </ul>
         <a routerLink="/admin/register" class="price-btn">Start Free Trial</a>
       </div>
 
-      <!-- Premium Plan -->
+      <!-- Growth -->
       <div class="price-card popular">
-        <div class="popular-badge">Recommended</div>
-        <div class="price-tier">Premium</div>
-        <div class="price-amount" *ngIf="billingCycle === 'monthly'">
+        <div class="popular-badge">Most Popular</div>
+        <div class="price-tier">Growth</div>
+        <div class="price-amount">
           <span class="currency">₹</span>
-          <span class="amount">1,699</span>
-          <span class="period">/month</span>
+          <span class="amount">{{ billingCycle === 'yearly' ? '5,999' : '699' }}</span>
+          <span class="period">/{{ billingCycle === 'yearly' ? 'year' : 'month' }}</span>
         </div>
-        <div class="price-amount" *ngIf="billingCycle === 'yearly'">
-          <span class="currency">₹</span>
-          <span class="amount">16,999</span>
-          <span class="period">/year</span>
-        </div>
-        <p class="price-desc" *ngIf="billingCycle === 'yearly'">That's just ₹1,416/mo — save ₹3,389/yr</p>
-        <p class="price-desc" *ngIf="billingCycle === 'monthly'">Full suite with AI marketing, reviews & inventory</p>
+        <p class="price-desc">{{ billingCycle === 'yearly' ? 'Just ₹500/month, billed yearly' : 'Everything a dine-in restaurant needs' }}</p>
         <ul class="price-features">
-          <li>✓ Everything in Standard</li>
-          <li class="premium-feature">⭐ AI Marketing & Posts</li>
-          <li class="premium-feature">⭐ Google Reviews Management</li>
-          <li class="premium-feature">⭐ Inventory Management</li>
-          <li>✓ Priority Support</li>
+          <li>Everything in Lite, unlimited staff &amp; tables</li>
+          <li>Waiter app: best sellers first, big buttons</li>
+          <li>Merge, transfer &amp; split bills by party</li>
+          <li>Loyalty points &amp; customer list</li>
+          <li>Inventory with recipes &amp; low-stock alerts</li>
+          <li>Purchases &amp; Tally export for your CA</li>
+          <li>Staff attendance &amp; salaries</li>
+          <li>Waitlist, reservations &amp; your own website</li>
+          <li>Walkie-talkie between floor &amp; kitchen</li>
+          <li class="premium-feature">Ask AI about your business (20 questions/day)</li>
         </ul>
         <a routerLink="/admin/register" class="price-btn primary">Start Free Trial</a>
       </div>
-    </div>
-  </div>
-</section>
 
-<!-- ── Testimonials ── -->
-<section class="testimonials-section" id="testimonials">
-  <div class="section-container">
-    <div class="section-header">
-      <span class="section-tag">TESTIMONIALS</span>
-      <h2>Loved by restaurant owners<br/><span class="gradient-text">everywhere.</span></h2>
-    </div>
-
-    <div class="testimonials-grid">
-      <div class="testimonial-card">
-        <div class="testimonial-stars">★★★★★</div>
-        <p>"TabVerse cut our order errors to literally zero. Customers love scanning and ordering themselves. Our waiters can focus on hospitality instead of writing orders."</p>
-        <div class="testimonial-author">
-          <div class="author-avatar">RP</div>
-          <div>
-            <strong>Raj Patel</strong>
-            <span>Owner, The Spice Kitchen</span>
-          </div>
+      <!-- Pro -->
+      <div class="price-card">
+        <div class="price-tier">Pro</div>
+        <div class="price-amount">
+          <span class="currency">₹</span>
+          <span class="amount">{{ billingCycle === 'yearly' ? '9,999' : '1,099' }}</span>
+          <span class="period">/{{ billingCycle === 'yearly' ? 'year' : 'month' }}</span>
         </div>
-      </div>
-
-      <div class="testimonial-card">
-        <div class="testimonial-stars">★★★★★</div>
-        <p>"The kitchen display is a game-changer. Real-time updates mean no more missed orders. Setup took 15 minutes and we were live the same day."</p>
-        <div class="testimonial-author">
-          <div class="author-avatar">SM</div>
-          <div>
-            <strong>Sarah Mitchell</strong>
-            <span>Manager, Café Boulevard</span>
-          </div>
-        </div>
-      </div>
-
-      <div class="testimonial-card">
-        <div class="testimonial-stars">★★★★★</div>
-        <p>"AR menu previews blew our minds. Customers can see the dish in 3D before ordering! Our average order value increased 22% in the first month."</p>
-        <div class="testimonial-author">
-          <div class="author-avatar">AK</div>
-          <div>
-            <strong>Arjun Kumar</strong>
-            <span>Chef & Owner, Fusion Bites</span>
-          </div>
-        </div>
+        <p class="price-desc">{{ billingCycle === 'yearly' ? 'Just ₹833/month, billed yearly' : 'For busy restaurants, chains and hotels' }}</p>
+        <ul class="price-features">
+          <li>Everything in Growth</li>
+          <li class="premium-feature">AI Post Writer for Instagram, Facebook &amp; WhatsApp</li>
+          <li class="premium-feature">Google Reviews with AI replies</li>
+          <li class="premium-feature">Ask AI (100 questions/day)</li>
+          <li>Your own website domain</li>
+          <li>Hotel rooms &amp; room service</li>
+          <li>Priority support</li>
+        </ul>
+        <a routerLink="/admin/register" class="price-btn">Start Free Trial</a>
       </div>
     </div>
+
+    <p class="pricing-note">Prices per outlet, plus 18% GST. Extra outlets get 20% off. No hardware needed: works on any phone, tablet or computer.</p>
   </div>
 </section>
 
@@ -577,13 +452,7 @@
       <div class="footer-brand">
         <span class="logo-icon">◈</span>
         <span class="logo-text">Tab<span class="accent">Verse</span></span>
-        <p>Next-generation restaurant ordering platform powered by QR codes, real-time sync, and smart analytics.</p>
-        <div class="footer-social">
-          <a href="#" aria-label="Twitter">𝕏</a>
-          <a href="#" aria-label="Instagram">📷</a>
-          <a href="#" aria-label="LinkedIn">in</a>
-          <a href="#" aria-label="GitHub">⌂</a>
-        </div>
+        <p>Restaurant software for ordering, kitchen, billing, stock and customers. Made in India.</p>
       </div>
 
       <div class="footer-links-group">
@@ -592,12 +461,12 @@
           <a (click)="scrollTo('features')">Features</a>
           <a (click)="scrollTo('pricing')">Pricing</a>
           <a (click)="scrollTo('how-it-works')">How It Works</a>
-          <a>Changelog</a>
+          <a (click)="scrollTo('demos')">Demos</a>
         </div>
         <div class="footer-col">
           <h4>Contact</h4>
-          <a href="tel:+918140769281">📞 8140769281</a>
-          <a href="mailto:contact@tabverse.in">✉️ contact&#64;tabverse.in</a>
+          <a href="tel:+918140769281" class="contact-link"><lucide-icon [img]="PhoneIcon" [size]="15"></lucide-icon> 8140769281</a>
+          <a href="mailto:contact@tabverse.in" class="contact-link"><lucide-icon [img]="MailIcon" [size]="15"></lucide-icon> contact&#64;tabverse.in</a>
         </div>
         <div class="footer-col">
           <h4>Legal</h4>
@@ -610,7 +479,7 @@
 
     <div class="footer-bottom">
       <span>© {{ currentYear }} TabVerse. All rights reserved.</span>
-      <span>Made with ❤️ for restaurants worldwide</span>
+      <span>Made in India for restaurants</span>
     </div>
   </div>
 </footer>
